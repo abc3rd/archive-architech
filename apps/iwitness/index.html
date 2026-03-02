@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iWitness | Proximity Networking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <nav class="border-b border-gray-800 bg-gray-900/50 backdrop-blur-md p-4">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="radio" class="w-6 h-6 text-purple-500"></i>
+                <span class="font-bold text-xl">iWitness</span>
+            </div>
+            <a href="/" class="text-gray-400 hover:text-white flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                Back to Portfolio
+            </a>
+        </div>
+    </nav>
+    <main class="max-w-6xl mx-auto px-4 py-20 text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-sm mb-6">
+            <span class="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></span>
+            Development Build
+        </div>
+        <h1 class="text-5xl font-bold mb-6">Face-to-Face Networking</h1>
+        <p class="text-xl text-gray-400 mb-12 max-w-2xl mx-auto">
+            Real-time proximity detection enabling spontaneous connections in physical spaces.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            <div class="p-6 bg-gray-800/50 rounded-2xl border border-gray-700">
+                <i data-lucide="users" class="w-8 h-8 mx-auto mb-4 text-blue-400"></i>
+                <h3 class="font-semibold mb-2">Discover</h3>
+                <p class="text-sm text-gray-400">Find people nearby with shared interests</p>
+            </div>
+            <div class="p-6 bg-gray-800/50 rounded-2xl border border-gray-700">
+                <i data-lucide="message-circle" class="w-8 h-8 mx-auto mb-4 text-green-400"></i>
+                <h3 class="font-semibold mb-2">Connect</h3>
+                <p class="text-sm text-gray-400">Instant messaging when in proximity</p>
+            </div>
+            <div class="p-6 bg-gray-800/50 rounded-2xl border border-gray-700">
+                <i data-lucide="shield" class="w-8 h-8 mx-auto mb-4 text-purple-400"></i>
+                <h3 class="font-semibold mb-2">Secure</h3>
+                <p class="text-sm text-gray-400">Privacy-first location sharing</p>
+            </div>
+        </div>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+cat > firebase.json << 'EOF'
+{
+  "hosting": {
+    "public": "portfolio",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/apps/omegaui/**",
+        "destination": "/apps/omegaui/index.html"
+      },
+      {
+        "source": "/apps/iwitness/**",
+        "destination": "/apps/iwitness/index.html"
+      },
+      {
+        "source": "/apps/detokenization/**",
+        "destination": "/apps/detokenization/index.html"
+      },
+      {
+        "source": "/apps/content-moderation/**",
+        "destination": "/apps/content-moderation/index.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
+EOF

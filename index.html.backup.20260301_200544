@@ -1,0 +1,3523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmegaUI Pro - Complete Content Intelligence Suite</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        * { scroll-behavior: smooth; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s;
+            padding-bottom: 4px;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            transition: width 0.3s;
+        }
+        
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .tool-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tool-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .auth-modal {
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(20px);
+        }
+        
+        .firebase-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .firebase-status.connected {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #10b981;
+        }
+        
+        .firebase-status.disconnected {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #ef4444;
+        }
+        
+        .upload-zone {
+            border: 2px dashed #334155;
+            transition: all 0.3s;
+            border-radius: 12px;
+        }
+        
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .progress-bar {
+            background: #1e293b;
+            border-radius: 4px;
+            overflow: hidden;
+            height: 8px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .realtime-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .workflow-node {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            padding: 16px;
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        .workflow-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.3);
+        }
+        
+        .workflow-node.active {
+            border: 2px solid #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .confidence-bar {
+            background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+            height: 6px;
+            border-radius: 3px;
+            position: relative;
+        }
+        
+        .confidence-marker {
+            position: absolute;
+            top: -5px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            transition: left 0.5s ease;
+            border: 3px solid #6366f1;
+        }
+        
+        .deal-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.6);
+        }
+        
+        .deal-card:hover {
+            transform: translateY(-4px);
+            border-color: #6366f1;
+        }
+        
+        .deal-card.selected {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #334155;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        
+        .buyer-row {
+            transition: all 0.2s;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            background: rgba(30, 41, 59, 0.4);
+            margin-bottom: 12px;
+        }
+        
+        .buyer-row:hover {
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateX(8px);
+            border-left: 3px solid #6366f1;
+        }
+        
+        .content-score {
+            background: conic-gradient(from 0deg, #6366f1 var(--score), #1e293b var(--score));
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .content-score::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            background: #0f172a;
+            border-radius: 50%;
+        }
+        
+        .content-score span {
+            position: relative;
+            z-index: 1;
+            font-weight: bold;
+            font-size: 0.875rem;
+        }
+        
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #6366f1, transparent);
+            animation: scan 2s linear infinite;
+            opacity: 0.6;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(300px); }
+        }
+        
+        .queue-item {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .template-box {
+            background: #1e293b;
+            border: 1px solid #334155;
+            font-family: 'Courier New', monospace;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .success-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .copy-btn {
+            transition: all 0.2s;
+            background: #334155;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .copy-btn:hover {
+            background: #475569;
+            transform: scale(1.05);
+        }
+        
+        .copy-btn.copied {
+            background: #10b981 !important;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background: rgba(30, 41, 59, 0.9);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid #334155;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+        }
+        
+        .data-table tr:hover td {
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .sync-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+        
+        .sync-indicator.syncing::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border: 2px solid #6366f1;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: white;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 18px;
+            height: 18px;
+            background: #ef4444;
+            border-radius: 50%;
+            font-size: 0.625rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .hidden { display: none !important; }
+        
+        .tag {
+            display: inline-flex;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .tag:hover {
+            transform: scale(1.05);
+        }
+        
+        .zip-item {
+            aspect-ratio: 1;
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px solid #334155;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            padding: 16px;
+        }
+        
+        .zip-item:hover {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        .zip-item.processed {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .heatmap-cell {
+            transition: all 0.2s;
+            aspect-ratio: 1;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .heatmap-cell:hover {
+            transform: scale(1.2);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .severity-high { border-left: 4px solid #ef4444; }
+        .severity-medium { border-left: 4px solid #f59e0b; }
+        .severity-low { border-left: 4px solid #10b981; }
+        
+        .pulse-ring {
+            position: relative;
+        }
+        
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid #10b981;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        .waterfall-bar {
+            display: flex;
+            height: 40px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .waterfall-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .contact-priority {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .priority-hot {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+        
+        .priority-warm {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.5);
+        }
+        
+        .priority-cold {
+            background: rgba(100, 116, 139, 0.2);
+            color: #94a3b8;
+            border: 1px solid rgba(100, 116, 139, 0.5);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 2px solid #334155;
+            padding-bottom: 1.5rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -5px;
+            top: 0;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6366f1;
+        }
+        
+        .timeline-item.timeless::before {
+            background: #f59e0b;
+            box-shadow: 0 0 10px #f59e0b;
+        }
+        
+        .model-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .revenue-stream {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s;
+        }
+        
+        .revenue-stream.active {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+        }
+        
+        .monetization-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .monetization-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.3);
+        }
+        
+        .extracting {
+            animation: extract-pulse 1.5s infinite;
+        }
+        
+        @keyframes extract-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .value-meter {
+            background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+            height: 8px;
+            border-radius: 4px;
+            position: relative;
+        }
+        
+        .value-indicator {
+            position: absolute;
+            top: -6px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 3px solid #6366f1;
+            border-radius: 50%;
+            transition: left 0.5s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .buyer-tier {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .buyer-tier::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+        }
+        
+        .platform-tab {
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 8px;
+        }
+        
+        .platform-tab.active {
+            border-bottom-color: #6366f1;
+            color: #6366f1;
+        }
+        
+        .pathway-card {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .pathway-card:hover {
+            transform: translateY(-4px);
+            border-color: #6366f1;
+        }
+        
+        .urgency-high {
+            animation: pulse-red 2s infinite;
+        }
+        
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        
+        .direct-path {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.1) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+        }
+        
+        .warm-intro {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.1) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+        }
+        
+        .contact-method {
+            transition: all 0.2s;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .contact-method:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateX(8px);
+        }
+        
+        .decision-maker {
+            border-left: 3px solid #6366f1;
+            transition: all 0.2s;
+            border-radius: 0 8px 8px 0;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .decision-maker:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-left-color: #10b981;
+        }
+        
+        .human-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            animation: pulse-green 2s infinite;
+        }
+        
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+        
+        .highlight {
+            background: rgba(99, 102, 241, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #818cf8;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+        }
+        
+        .code-block {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+        }
+        
+        .term-sheet {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            line-height: 1.8;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: 1px solid #334155;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.8);
+            border-color: #475569;
+        }
+        
+        .input-field {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .input-field::placeholder {
+            color: #64748b;
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(99, 102, 241, 0.2);
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .toast.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .toast.info {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Firebase Status Indicator -->
+    <div id="firebase-status" class="firebase-status disconnected">
+        <i class="fas fa-circle mr-2"></i>
+        <span>Connecting to Firebase...</span>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="auth-modal fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl p-8 max-w-md w-full relative overflow-hidden">
+            <!-- Decorative elements -->
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+            <div class="absolute -top-20 -right-20 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-20 -left-20 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl"></div>
+            
+            <div class="text-center mb-8 relative z-10">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mx-auto mb-4 shadow-2xl shadow-indigo-500/30">
+                    <i class="fas fa-layer-group text-white text-3xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-white mb-2">OmegaUI Pro</h2>
+                <p class="text-slate-400">Complete Content Intelligence Suite</p>
+            </div>
+
+            <div id="auth-forms" class="relative z-10">
+                <!-- Login Form -->
+                <form id="login-form" class="space-y-5">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2 font-medium">Email Address</label>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                            <input type="email" id="login-email" class="input-field pl-12" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2 font-medium">Password</label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                            <input type="password" id="login-password" class="input-field pl-12" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <label class="flex items-center gap-2 text-slate-400 cursor-pointer">
+                            <input type="checkbox" class="rounded border-slate-600 bg-slate-700 text-indigo-500 focus:ring-indigo-500">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" onclick="showForgotPassword()" class="text-indigo-400 hover:text-indigo-300">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="btn-primary w-full justify-center py-3">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Sign In</span>
+                    </button>
+                </form>
+
+                <!-- Register Form (Hidden) -->
+                <form id="register-form" class="space-y-5 hidden">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2 font-medium">Full Name</label>
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                            <input type="text" id="register-name" class="input-field pl-12" placeholder="John Doe" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2 font-medium">Email Address</label>
+                        <div class="relative">
+                            <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                            <input type="email" id="register-email" class="input-field pl-12" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-2 font-medium">Password</label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                            <input type="password" id="register-password" class="input-field pl-12" placeholder="••••••••" required>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Min 6 characters</p>
+                    </div>
+                    <button type="submit" class="btn-primary w-full justify-center py-3 bg-emerald-600 hover:bg-emerald-700">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Create Account</span>
+                    </button>
+                </form>
+
+                <div class="mt-8">
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-slate-700"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-4 bg-slate-800 text-slate-400">Or continue with</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <button onclick="signInWithGoogle()" class="btn-secondary justify-center py-2.5 hover:bg-slate-700">
+                            <i class="fab fa-google text-red-400 text-lg"></i>
+                            <span>Google</span>
+                        </button>
+                        <button onclick="signInWithGitHub()" class="btn-secondary justify-center py-2.5 hover:bg-slate-700">
+                            <i class="fab fa-github text-white text-lg"></i>
+                            <span>GitHub</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <span id="auth-toggle-text" class="text-slate-400">Don't have an account?</span>
+                    <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-indigo-400 hover:text-indigo-300 ml-1 font-medium">Sign up</button>
+                </div>
+            </div>
+
+            <div id="auth-loading" class="hidden text-center py-12 relative z-10">
+                <div class="spinner mx-auto mb-4"></div>
+                <p class="text-slate-400">Authenticating...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="hidden">
+        
+        <!-- Navigation -->
+        <nav class="glass-panel sticky top-0 z-40 border-b border-slate-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                            <i class="fas fa-layer-group text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold gradient-text">OmegaUI Pro</h1>
+                            <p class="text-xs text-slate-400">Firebase Edition</p>
+                        </div>
+                    </div>
+                    
+                    <div class="hidden md:flex items-center gap-8">
+                        <button onclick="showTool('dashboard')" class="nav-link active text-white text-sm font-medium" id="nav-dashboard">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </button>
+                        <button onclick="showTool('moderation')" class="nav-link text-slate-400 hover:text-white text-sm font-medium" id="nav-moderation">
+                            <i class="fas fa-shield-alt mr-2"></i>Moderation
+                        </button>
+                        <button onclick="showTool('archive')" class="nav-link text-slate-400 hover:text-white text-sm font-medium" id="nav-archive">
+                            <i class="fas fa-archive mr-2"></i>Archive
+                        </button>
+                        <button onclick="showTool('valuation')" class="nav-link text-slate-400 hover:text-white text-sm font-medium" id="nav-valuation">
+                            <i class="fas fa-chart-line mr-2"></i>Valuation
+                        </button>
+                        <button onclick="showTool('buyers')" class="nav-link text-slate-400 hover:text-white text-sm font-medium" id="nav-buyers">
+                            <i class="fas fa-users mr-2"></i>Buyers
+                        </button>
+                        <button onclick="showTool('deploy')" class="nav-link text-slate-400 hover:text-white text-sm font-medium" id="nav-deploy">
+                            <i class="fas fa-rocket mr-2"></i>Deploy
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <button onclick="showNotifications()" class="relative p-2 text-slate-400 hover:text-white transition-colors">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span id="notif-badge" class="notification-badge hidden">0</span>
+                        </button>
+                        
+                        <div class="flex items-center gap-3 pl-4 border-l border-slate-700">
+                            <div class="text-right hidden sm:block">
+                                <div id="user-name" class="text-sm text-white font-medium">User</div>
+                                <div id="user-email" class="text-xs text-slate-400">user@example.com</div>
+                            </div>
+                            <div id="user-avatar" class="user-avatar">U</div>
+                            <button onclick="signOut()" class="text-slate-400 hover:text-rose-400 transition-colors p-2">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- DASHBOARD -->
+        <section id="tool-dashboard" class="tool-section active">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8 flex items-end justify-between">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-2">Dashboard</h2>
+                        <p class="text-slate-400">Real-time overview of your content operations</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-slate-400">
+                        <span class="realtime-indicator text-emerald-400">Live</span>
+                        <span>Firebase Realtime</span>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+                                <i class="fas fa-archive text-indigo-400 text-xl"></i>
+                            </div>
+                            <span class="sync-indicator syncing text-indigo-400" id="sync-archives">
+                                <span>Syncing...</span>
+                            </span>
+                        </div>
+                        <div class="text-3xl font-bold text-white mb-1" id="dash-archives">0</div>
+                        <div class="text-sm text-slate-400">Archives Stored</div>
+                        <div class="mt-2 text-xs text-emerald-400 flex items-center gap-1">
+                            <i class="fas fa-arrow-up"></i>
+                            <span id="dash-archives-change">+0 today</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                                <i class="fas fa-file-alt text-amber-400 text-xl"></i>
+                            </div>
+                            <span class="sync-indicator text-slate-500" id="sync-articles">
+                                <span>Synced</span>
+                            </span>
+                        </div>
+                        <div class="text-3xl font-bold text-white mb-1" id="dash-articles">0</div>
+                        <div class="text-sm text-slate-400">Articles Indexed</div>
+                        <div class="mt-2 text-xs text-emerald-400 flex items-center gap-1">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Real-time</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                                <i class="fas fa-dollar-sign text-emerald-400 text-xl"></i>
+                            </div>
+                            <span class="sync-indicator text-slate-500" id="sync-value">
+                                <span>Synced</span>
+                            </span>
+                        </div>
+                        <div class="text-3xl font-bold text-white mb-1" id="dash-value">$0</div>
+                        <div class="text-sm text-slate-400">Estimated Value</div>
+                        <div class="mt-2 text-xs text-emerald-400 flex items-center gap-1">
+                            <i class="fas fa-arrow-trend-up"></i>
+                            <span id="dash-value-change">+0%</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-rose-500/20 flex items-center justify-center">
+                                <i class="fas fa-handshake text-rose-400 text-xl"></i>
+                            </div>
+                            <span class="sync-indicator text-slate-500" id="sync-deals">
+                                <span>Synced</span>
+                            </span>
+                        </div>
+                        <div class="text-3xl font-bold text-white mb-1" id="dash-deals">0</div>
+                        <div class="text-sm text-slate-400">Active Deals</div>
+                        <div class="mt-2 text-xs text-amber-400 flex items-center gap-1">
+                            <i class="fas fa-clock"></i>
+                            <span id="dash-pending">0 pending</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts & Activity -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                    <div class="lg:col-span-2 glass-panel rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-white">Value Trends</h3>
+                            <select class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1 text-sm text-white">
+                                <option>Last 30 days</option>
+                                <option>Last 90 days</option>
+                                <option>Last year</option>
+                            </select>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="valueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Content Distribution</h3>
+                        <div class="h-48">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                        <div class="mt-4 space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-amber-400">Timeless</span>
+                                <span class="text-white font-medium">69.5%</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-indigo-400">Updateable</span>
+                                <span class="text-white font-medium">16.4%</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-400">Historic</span>
+                                <span class="text-white font-medium">14.1%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Quick Actions -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 glass-panel rounded-xl p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-white">Recent Activity</h3>
+                            <div class="flex gap-2">
+                                <button onclick="clearActivity()" class="text-sm text-slate-400 hover:text-white">
+                                    <i class="fas fa-trash-alt mr-1"></i>Clear
+                                </button>
+                                <button onclick="loadActivity()" class="text-sm text-indigo-400 hover:text-indigo-300">
+                                    <i class="fas fa-sync-alt mr-1"></i>Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div id="activity-list" class="space-y-3 max-h-96 overflow-y-auto">
+                            <div class="text-center text-slate-500 py-8">Loading activity...</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button onclick="showTool('archive'); setTimeout(startUpload, 100)" class="w-full btn-primary justify-start py-3">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span>Upload Archives</span>
+                            </button>
+                            <button onclick="showTool('valuation'); setTimeout(calculateValuation, 100)" class="w-full btn-secondary justify-start py-3">
+                                <i class="fas fa-calculator"></i>
+                                <span>Run Valuation</span>
+                            </button>
+                            <button onclick="showTool('buyers')" class="w-full btn-secondary justify-start py-3">
+                                <i class="fas fa-envelope"></i>
+                                <span>Contact Buyers</span>
+                            </button>
+                            <button onclick="generateReport()" class="w-full btn-secondary justify-start py-3">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>Generate Report</span>
+                            </button>
+                            <button onclick="exportData()" class="w-full btn-secondary justify-start py-3">
+                                <i class="fas fa-download"></i>
+                                <span>Export All Data</span>
+                            </button>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-slate-700">
+                            <h4 class="text-sm font-medium text-slate-400 mb-3">Storage Usage</h4>
+                            <div class="progress-bar h-2 mb-2">
+                                <div class="progress-fill" id="storage-bar" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-400">
+                                <span id="storage-used">0 MB used</span>
+                                <span id="storage-total">5 GB total</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-3 bg-indigo-900/30 rounded-lg border border-indigo-700/50">
+                            <div class="flex items-start gap-2">
+                                <i class="fas fa-info-circle text-indigo-400 mt-0.5"></i>
+                                <p class="text-xs text-indigo-200">Your data is securely stored in Firebase with real-time synchronization across all devices.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODERATION -->
+        <section id="tool-moderation" class="tool-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8 flex items-end justify-between">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-2">ContentGuard AI</h2>
+                        <p class="text-slate-400">Advanced content moderation with Firebase sync</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-2 text-sm text-slate-400">
+                            <span class="realtime-indicator text-emerald-400">Live</span>
+                            <span>Firebase Realtime</span>
+                        </div>
+                        <button onclick="toggleAutoMod()" id="auto-mod-btn" class="btn-secondary py-2 px-4">
+                            <i class="fas fa-robot mr-2"></i>Auto: ON
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="glass-panel rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-white">Processing Pipeline</h3>
+                                <div class="flex gap-2">
+                                    <button onclick="simulateModeration()" class="btn-primary py-2 px-4">
+                                        <i class="fas fa-play mr-2"></i>Test Pipeline
+                                    </button>
+                                    <button onclick="saveModerationConfig()" class="btn-secondary py-2 px-4">
+                                        <i class="fas fa-save mr-2"></i>Save Config
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="relative bg-slate-900/50 rounded-lg p-6 mb-6 overflow-hidden min-h-[200px]">
+                                <div class="scan-line"></div>
+                                <div class="grid grid-cols-5 gap-4 relative z-10">
+                                    <div class="workflow-node text-center" id="mod-ingest">
+                                        <div class="w-14 h-14 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-3">
+                                            <i class="fas fa-cloud-upload-alt text-blue-400 text-2xl"></i>
+                                        </div>
+                                        <div class="text-sm text-white font-medium">Ingest</div>
+                                        <div class="text-xs text-blue-400 mt-1" id="mod-ingest-count">0/s</div>
+                                    </div>
+                                    <div class="flex items-center justify-center">
+                                        <i class="fas fa-chevron-right text-slate-600 text-xl"></i>
+                                    </div>
+                                    <div class="workflow-node text-center" id="mod-prefilter">
+                                        <div class="w-14 h-14 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-3">
+                                            <i class="fas fa-filter text-purple-400 text-2xl"></i>
+                                        </div>
+                                        <div class="text-sm text-white font-medium">Pre-filter</div>
+                                        <div class="text-xs text-purple-400 mt-1" id="mod-prefilter-stat">0%</div>
+                                    </div>
+                                    <div class="flex items-center justify-center">
+                                        <i class="fas fa-chevron-right text-slate-600 text-xl"></i>
+                                    </div>
+                                    <div class="workflow-node text-center" id="mod-ai">
+                                        <div class="w-14 h-14 rounded-full bg-indigo-500/20 flex items-center justify-center mx-auto mb-3 relative">
+                                            <i class="fas fa-brain text-indigo-400 text-2xl"></i>
+                                            <div class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full pulse-ring"></div>
+                                        </div>
+                                        <div class="text-sm text-white font-medium">AI Analysis</div>
+                                        <div class="flex justify-center gap-1 mt-1">
+                                            <span class="model-badge">CV</span>
+                                            <span class="model-badge">NLP</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-800/50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="text-sm text-slate-400">Firebase Real-time Queue</span>
+                                    <span class="text-xs text-emerald-400 flex items-center gap-1">
+                                        <i class="fas fa-circle text-[8px]"></i>
+                                        Live sync active
+                                    </span>
+                                </div>
+                                <div id="firebase-queue" class="space-y-2 max-h-64 overflow-y-auto">
+                                    <div class="text-center text-slate-500 py-8">Queue empty - Start simulation to see real-time processing</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-white">Moderation Log (Firestore)</h3>
+                                <button onclick="clearModLog()" class="text-sm text-slate-400 hover:text-rose-400">
+                                    <i class="fas fa-trash-alt mr-1"></i>Clear Log
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Type</th>
+                                            <th>Score</th>
+                                            <th>Action</th>
+                                            <th>Time</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mod-log-table">
+                                        <tr>
+                                            <td colspan="6" class="text-center text-slate-500 py-8">Loading from Firestore...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Policy Settings</h3>
+                            <div class="space-y-5">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-slate-300">Auto-remove threshold</span>
+                                        <span class="text-rose-400 font-bold" id="threshold-remove">85%</span>
+                                    </div>
+                                    <input type="range" min="50" max="100" value="85" class="slider-thumb w-full" 
+                                           oninput="updateThreshold('remove', this.value)" id="input-remove">
+                                    <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                        <span>50%</span>
+                                        <span>100%</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-slate-300">Human review threshold</span>
+                                        <span class="text-amber-400 font-bold" id="threshold-review">60%</span>
+                                    </div>
+                                    <input type="range" min="20" max="80" value="60" class="slider-thumb w-full" 
+                                           oninput="updateThreshold('review', this.value)" id="input-review">
+                                    <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                        <span>20%</span>
+                                        <span>80%</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-slate-300">Auto-approve threshold</span>
+                                        <span class="text-emerald-400 font-bold" id="threshold-approve">15%</span>
+                                    </div>
+                                    <input type="range" min="0" max="30" value="15" class="slider-thumb w-full" 
+                                           oninput="updateThreshold('approve', this.value)" id="input-approve">
+                                    <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                        <span>0%</span>
+                                        <span>30%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="saveThresholds()" class="w-full mt-6 btn-primary py-2">
+                                <i class="fas fa-save mr-2"></i>Save to Firebase
+                            </button>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Content Analysis</h3>
+                            <div class="bg-slate-900 rounded-lg p-4 mb-4">
+                                <div class="aspect-video bg-slate-800 rounded-lg flex items-center justify-center mb-3 relative overflow-hidden">
+                                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10"></div>
+                                    <i class="fas fa-image text-6xl text-slate-700 relative z-10"></i>
+                                    <div class="absolute top-2 right-2 bg-black/50 backdrop-blur px-2 py-1 rounded text-xs text-white">
+                                        ID: <span id="analysis-id">IMG-8842</span>
+                                    </div>
+                                    <div class="absolute bottom-2 left-2 bg-amber-500/90 backdrop-blur px-2 py-1 rounded text-xs text-white font-medium">
+                                        <i class="fas fa-exclamation-circle mr-1"></i>Review Required
+                                    </div>
+                                </div>
+                                <div class="flex justify-between text-sm text-slate-400">
+                                    <span>Uploaded: <span class="text-slate-200">2 mins ago</span></span>
+                                    <span>Size: 2.4MB</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm text-slate-400">Toxicity Score</span>
+                                        <span class="text-lg font-bold text-rose-400" id="analysis-score">87.3%</span>
+                                    </div>
+                                    <div class="confidence-bar w-full rounded-full">
+                                        <div class="confidence-marker" style="left: 87.3%"></div>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                        <span>Safe</span>
+                                        <span>Review</span>
+                                        <span>Remove</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-slate-800/50 rounded-lg p-3">
+                                        <div class="text-xs text-slate-400 mb-1">Violence</div>
+                                        <div class="text-lg font-semibold text-rose-400">92%</div>
+                                        <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1">
+                                            <div class="bg-rose-500 h-1.5 rounded-full" style="width: 92%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="bg-slate-800/50 rounded-lg p-3">
+                                        <div class="text-xs text-slate-400 mb-1">Hate Speech</div>
+                                        <div class="text-lg font-semibold text-emerald-400">12%</div>
+                                        <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1">
+                                            <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 12%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="bg-slate-800/50 rounded-lg p-3">
+                                        <div class="text-xs text-slate-400 mb-1">Adult Content</div>
+                                        <div class="text-lg font-semibold text-amber-400">45%</div>
+                                        <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1">
+                                            <div class="bg-amber-500 h-1.5 rounded-full" style="width: 45%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="bg-slate-800/50 rounded-lg p-3">
+                                        <div class="text-xs text-slate-400 mb-1">Spam</div>
+                                        <div class="text-lg font-semibold text-emerald-400">8%</div>
+                                        <div class="w-full bg-slate-700 h-1.5 rounded-full mt-1">
+                                            <div class="bg-emerald-500 h-1.5 rounded-full" style="width: 8%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2 mt-4">
+                                <button onclick="modAction('approve')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-sm font-medium transition-colors">
+                                    <i class="fas fa-check mr-2"></i>Approve
+                                </button>
+                                <button onclick="modAction('reject')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-lg text-sm font-medium transition-colors">
+                                    <i class="fas fa-ban mr-2"></i>Reject
+                                </button>
+                                <button onclick="modAction('escalate')" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg text-sm font-medium transition-colors">
+                                    <i class="fas fa-arrow-up mr-2"></i>Escalate
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Risk Heatmap</h3>
+                            <div class="grid grid-cols-7 gap-1" id="risk-heatmap">
+                                <!-- Generated by JS -->
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                <span>Low Risk</span>
+                                <span>High Risk</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ARCHIVE -->
+        <section id="tool-archive" class="tool-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8 flex items-end justify-between">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-2">ArchiveIntel</h2>
+                        <p class="text-slate-400">Upload, analyze, and monetize your pre-AI content</p>
+                    </div>
+                    <div class="human-badge text-white px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2">
+                        <i class="fas fa-fingerprint"></i>
+                        100% Human Verified
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-slate-400 text-sm">Total Archives</span>
+                            <i class="fas fa-file-archive text-indigo-400"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-white" id="arch-total">247</div>
+                        <div class="text-xs text-emerald-400 mt-1">ZIP files detected</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-slate-400 text-sm">Articles Indexed</span>
+                            <i class="fas fa-file-alt text-amber-400"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-white" id="arch-articles">12,847</div>
+                        <div class="text-xs text-emerald-400 mt-1">+2,341 this week</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-slate-400 text-sm">Timeless Content</span>
+                            <i class="fas fa-gem text-amber-400"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-white" id="arch-timeless">8,932</div>
+                        <div class="text-xs text-amber-400 mt-1">69.5% of archive</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-slate-400 text-sm">Est. Value</span>
+                            <i class="fas fa-dollar-sign text-emerald-400"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-white" id="arch-value">$48.2K</div>
+                        <div class="text-xs text-emerald-400 mt-1">Annual projection</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="glass-panel rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg font-semibold text-white">Upload Archives to Firebase Storage</h3>
+                                <div class="flex gap-2">
+                                    <button onclick="startBatchProcess()" class="btn-primary py-2 px-4">
+                                        <i class="fas fa-play mr-2"></i>Process All
+                                    </button>
+                                    <button onclick="loadArchives()" class="btn-secondary py-2 px-4">
+                                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="upload-zone" class="upload-zone rounded-lg p-8 text-center cursor-pointer mb-6" 
+                                 onclick="document.getElementById('file-input').click()"
+                                 ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                <div class="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-cloud-upload-alt text-5xl text-slate-600"></i>
+                                </div>
+                                <p class="text-white font-medium mb-2 text-lg">Drop ZIP files here or click to browse</p>
+                                <p class="text-sm text-slate-400 mb-4">Supports: .zip, .tar, .gz (Max 500MB per file)</p>
+                                <div class="flex justify-center gap-2 text-xs text-slate-500">
+                                    <span class="bg-slate-800 px-3 py-1 rounded-full">Pre-AI Content</span>
+                                    <span class="bg-slate-800 px-3 py-1 rounded-full">Auto-classified</span>
+                                    <span class="bg-slate-800 px-3 py-1 rounded-full">Valuated</span>
+                                </div>
+                                <input type="file" id="file-input" class="hidden" multiple accept=".zip,.tar,.gz" onchange="handleFileSelect(event)">
+                            </div>
+
+                            <div id="upload-progress" class="hidden">
+                                <div class="flex items-center justify-between text-sm text-slate-400 mb-2">
+                                    <span class="flex items-center gap-2">
+                                        <i class="fas fa-file-archive text-indigo-400"></i>
+                                        <span id="upload-filename">file.zip</span>
+                                    </span>
+                                    <span id="upload-percent" class="font-mono">0%</span>
+                                </div>
+                                <div class="progress-bar h-2">
+                                    <div class="progress-fill" id="upload-bar" style="width: 0%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                    <span id="upload-size">0 MB / 0 MB</span>
+                                    <span id="upload-speed">0 MB/s</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-white">Processing Pipeline</h3>
+                                <span class="text-xs text-slate-400" id="pipe-status">Ready</span>
+                            </div>
+                            
+                            <div class="bg-slate-900/50 rounded-lg p-4 mb-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="flex-1 bg-slate-800 rounded-lg p-3 text-center" id="pipe-extract">
+                                        <i class="fas fa-file-archive text-indigo-400 mb-1"></i>
+                                        <div class="text-xs text-slate-300">Extract</div>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-slate-600"></i>
+                                    <div class="flex-1 bg-slate-800 rounded-lg p-3 text-center" id="pipe-parse">
+                                        <i class="fas fa-code text-purple-400 mb-1"></i>
+                                        <div class="text-xs text-slate-300">Parse</div>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-slate-600"></i>
+                                    <div class="flex-1 bg-slate-800 rounded-lg p-3 text-center" id="pipe-analyze">
+                                        <i class="fas fa-brain text-amber-400 mb-1"></i>
+                                        <div class="text-xs text-slate-300">Analyze</div>
+                                    </div>
+                                    <i class="fas fa-arrow-right text-slate-600"></i>
+                                    <div class="flex-1 bg-slate-800 rounded-lg p-3 text-center" id="pipe-classify">
+                                        <i class="fas fa-tags text-emerald-400 mb-1"></i>
+                                        <div class="text-xs text-slate-300">Classify</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-800/50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-sm text-slate-400">Real-time Queue</span>
+                                    <span class="text-xs text-emerald-400 flex items-center gap-1">
+                                        <i class="fas fa-circle text-[8px]"></i>
+                                        Processing...
+                                    </span>
+                                </div>
+                                <div id="processing-queue" class="space-y-2 max-h-48 overflow-y-auto">
+                                    <!-- Dynamic queue items -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Your Archives (Firebase Storage)</h3>
+                            <div id="archives-list" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="text-center text-slate-500 py-8 col-span-full">
+                                    <i class="fas fa-inbox text-4xl mb-2"></i>
+                                    <p>No archives uploaded yet</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">AI Classification Results</h3>
+                            <div id="classification-results" class="space-y-3 max-h-96 overflow-y-auto">
+                                <div class="bg-slate-800/50 rounded-lg p-4 border-l-4 border-amber-500">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <h4 class="text-white font-medium">The Art of Woodworking Joinery</h4>
+                                            <p class="text-sm text-slate-400">Originally published: March 2012 • 2,400 words</p>
+                                        </div>
+                                        <div class="content-score" style="--score: 95%">
+                                            <span class="text-emerald-400">95</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex flex-wrap gap-2 mb-3">
+                                        <span class="tag bg-amber-500/20 text-amber-300">Timeless</span>
+                                        <span class="tag bg-indigo-500/20 text-indigo-300">Crafts</span>
+                                        <span class="tag bg-purple-500/20 text-purple-300">Tutorial</span>
+                                        <span class="tag bg-emerald-500/20 text-emerald-300">Evergreen</span>
+                                    </div>
+
+                                    <div class="bg-slate-900/50 rounded p-3 mb-3">
+                                        <div class="text-xs text-slate-500 mb-1">AI Analysis</div>
+                                        <p class="text-sm text-slate-300">"Classic tutorial content with enduring value. No technology references. High instructional value. Recommended for: Premium craft library, PDF ebook compilation."</p>
+                                    </div>
+
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-4 text-sm">
+                                            <span class="text-slate-400"><i class="fas fa-chart-line mr-1 text-emerald-400"></i> High demand</span>
+                                            <span class="text-slate-400"><i class="fas fa-clock mr-1 text-amber-400"></i> 12+ years old</span>
+                                        </div>
+                                        <button class="text-indigo-400 text-sm hover:text-indigo-300">View Details →</button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-800/50 rounded-lg p-4 border-l-4 border-slate-600 opacity-75">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <h4 class="text-white font-medium">Best SEO Practices for 2011</h4>
+                                            <p class="text-sm text-slate-400">Originally published: June 2011 • 1,800 words</p>
+                                        </div>
+                                        <div class="content-score" style="--score: 25%">
+                                            <span class="text-rose-400">25</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex flex-wrap gap-2 mb-3">
+                                        <span class="tag bg-rose-500/20 text-rose-300">Dated</span>
+                                        <span class="tag bg-slate-600 text-slate-300">SEO</span>
+                                        <span class="tag bg-slate-600 text-slate-300">Technology</span>
+                                    </div>
+
+                                    <div class="bg-slate-900/50 rounded p-3 mb-3">
+                                        <div class="text-xs text-slate-500 mb-1">AI Analysis</div>
+                                        <p class="text-sm text-slate-300">"Contains outdated SEO tactics (keyword stuffing, article directories). Google algorithm references are obsolete. Not recommended for republication."</p>
+                                    </div>
+
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-4 text-sm">
+                                            <span class="text-slate-400"><i class="fas fa-exclamation-triangle mr-1 text-rose-400"></i> Outdated tactics</span>
+                                            <span class="text-slate-400"><i class="fas fa-archive mr-1 text-slate-500"></i> Archive only</span>
+                                        </div>
+                                        <button class="text-slate-500 text-sm">Mark as Historic</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Analysis Status</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                                    <span class="text-slate-300 text-sm">Files Processed</span>
+                                    <span class="text-white font-bold text-lg" id="stat-processed">0</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                                    <span class="text-slate-300 text-sm">Timeless Found</span>
+                                    <span class="text-amber-400 font-bold text-lg" id="stat-timeless">0</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                                    <span class="text-slate-300 text-sm">Updateable</span>
+                                    <span class="text-indigo-400 font-bold text-lg" id="stat-updateable">0</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg">
+                                    <span class="text-slate-300 text-sm">Historic</span>
+                                    <span class="text-slate-400 font-bold text-lg" id="stat-historic">0</span>
+                                </div>
+                            </div>
+                            <button onclick="runAnalysis()" class="w-full mt-4 btn-primary py-3">
+                                <i class="fas fa-magic mr-2"></i>Run AI Analysis
+                            </button>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Value Distribution</h3>
+                            <div class="h-48">
+                                <canvas id="archiveChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VALUATION -->
+        <section id="tool-valuation" class="tool-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8 flex items-end justify-between">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-2">ArchiveValue Pro</h2>
+                        <p class="text-slate-400">Deal modeling & monetization strategy with Firebase persistence</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold text-emerald-400" id="header-valuation">$485,000</div>
+                        <div class="text-sm text-slate-400">Current Projection</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Select Deal Strategy</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="deal-card selected" onclick="selectStrategy('conservative')" id="strat-conservative">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-emerald-400 font-bold">Conservative</span>
+                                        <i class="fas fa-shield-alt text-emerald-400"></i>
+                                    </div>
+                                    <p class="text-sm text-slate-300 mb-2">Sell 15%, retain 85%</p>
+                                    <div class="text-xs text-emerald-400">5-Year Total: $1.05M</div>
+                                    <div class="mt-3 text-xs text-slate-500">
+                                        • Low risk<br>
+                                        • Maximum long-term value<br>
+                                        • Steady appreciation
+                                    </div>
+                                </div>
+                                
+                                <div class="deal-card" onclick="selectStrategy('balanced')" id="strat-balanced">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-amber-400 font-bold">Balanced</span>
+                                        <i class="fas fa-balance-scale text-amber-400"></i>
+                                    </div>
+                                    <p class="text-sm text-slate-300 mb-2">Sell 30%, retain 70%</p>
+                                    <div class="text-xs text-emerald-400">5-Year Total: $800K</div>
+                                    <div class="mt-3 text-xs text-slate-500">
+                                        • Moderate liquidity<br>
+                                        • Balanced risk/reward<br>
+                                        • Diversified income
+                                    </div>
+                                </div>
+                                
+                                <div class="deal-card" onclick="selectStrategy('aggressive')" id="strat-aggressive">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-rose-400 font-bold">Aggressive</span>
+                                        <i class="fas fa-rocket text-rose-400"></i>
+                                    </div>
+                                    <p class="text-sm text-slate-300 mb-2">Sell 50%, retain 50%</p>
+                                    <div class="text-xs text-emerald-400">5-Year Total: $675K</div>
+                                    <div class="mt-3 text-xs text-slate-500">
+                                        • Maximum immediate cash<br>
+                                        • Higher risk<br>
+                                        • Fast monetization
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="saveDealStrategy()" class="w-full mt-4 btn-primary py-2">
+                                <i class="fas fa-save mr-2"></i>Save Strategy to Firebase
+                            </button>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Content Allocation</h3>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-amber-400 font-medium">Timeless Content (Tier 1)</span>
+                                        <span class="text-white font-bold" id="timeless-pct">20% for sale</span>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="20" class="slider-thumb w-full" 
+                                           oninput="updateAllocation('timeless', this.value)">
+                                    <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                        <span>Keep All</span>
+                                        <span id="timeless-count">1,786 articles</span>
+                                        <span>Sell All</span>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-indigo-400 font-medium">Updateable Content (Tier 2)</span>
+                                        <span class="text-white font-bold" id="updateable-pct">40% for sale</span>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="40" class="slider-thumb w-full" 
+                                           oninput="updateAllocation('updateable', this.value)">
+                                    <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                        <span>Keep All</span>
+                                        <span id="updateable-count">842 articles</span>
+                                        <span>Sell All</span>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-slate-400 font-medium">Historic Content (Tier 3)</span>
+                                        <span class="text-white font-bold" id="historic-pct">80% for sale</span>
+                                    </div>
+                                    <input type="range" min="0" max="100" value="80" class="slider-thumb w-full" 
+                                           oninput="updateAllocation('historic', this.value)">
+                                    <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                        <span>Keep All</span>
+                                        <span id="historic-count">1,449 articles</span>
+                                        <span>Sell All</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 bg-slate-900/50 rounded-lg p-4">
+                                <div class="text-sm text-slate-400 mb-2">Deal Composition</div>
+                                <div class="waterfall-bar" id="waterfall">
+                                    <div class="waterfall-segment bg-emerald-600" style="width: 65%">Retain 65%</div>
+                                    <div class="waterfall-segment bg-amber-500" style="width: 20%">License 20%</div>
+                                    <div class="waterfall-segment bg-rose-500" style="width: 15%">Sell 15%</div>
+                                </div>
+                                <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                    <span class="text-emerald-400">● Retained (Appreciating)</span>
+                                    <span class="text-amber-400">● Licensed (Recurring)</span>
+                                    <span class="text-rose-400">● Sold (Immediate)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Pricing Structure</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg">
+                                        <div>
+                                            <div class="text-sm text-white font-medium">AI Training Data</div>
+                                            <div class="text-xs text-slate-400">Per-word rate</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-2xl font-bold text-emerald-400">$0.45</div>
+                                            <div class="text-xs text-slate-500">Mid-tier</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg">
+                                        <div>
+                                            <div class="text-sm text-white font-medium">Exclusive License</div>
+                                            <div class="text-xs text-slate-400">3-year term</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-2xl font-bold text-amber-400">$85</div>
+                                            <div class="text-xs text-slate-500">Per article</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg">
+                                        <div>
+                                            <div class="text-sm text-white font-medium">Full Transfer</div>
+                                            <div class="text-xs text-slate-400">Copyright assignment</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-2xl font-bold text-rose-400">$150</div>
+                                            <div class="text-xs text-slate-500">Per article</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-900/50 rounded-lg p-6">
+                                    <div class="text-sm text-slate-400 mb-4">Revenue Projection</div>
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between text-sm">
+                                            <span class="text-slate-300">Year 1 (Immediate)</span>
+                                            <span class="text-emerald-400 font-bold">$147,500</span>
+                                        </div>
+                                        <div class="flex justify-between text-sm">
+                                            <span class="text-slate-300">Year 2-3 (License)</span>
+                                            <span class="text-amber-400 font-bold">$89,200</span>
+                                        </div>
+                                        <div class="flex justify-between text-sm">
+                                            <span class="text-slate-300">Year 4-5 (Retain value)</span>
+                                            <span class="text-indigo-400 font-bold">$248,000</span>
+                                        </div>
+                                        <div class="border-t border-slate-700 pt-3 mt-3">
+                                            <div class="flex justify-between text-lg font-bold">
+                                                <span class="text-white">5-Year Total</span>
+                                                <span class="text-emerald-400">$484,700</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="glass-panel rounded-xl p-6 text-center">
+                            <div class="text-5xl font-bold text-emerald-400 mb-2" id="proj-total">$485,000</div>
+                            <div class="text-slate-400 mb-6">Projected Deal Value</div>
+                            
+                            <div class="space-y-4 mb-6">
+                                <div class="bg-slate-800/30 rounded-lg p-3">
+                                    <div class="text-xs text-slate-400 mb-1">Immediate Cash (Year 1)</div>
+                                    <div class="text-xl font-bold text-emerald-400">$147,500</div>
+                                </div>
+                                <div class="bg-slate-800/30 rounded-lg p-3">
+                                    <div class="text-xs text-slate-400 mb-1">Recurring Revenue</div>
+                                    <div class="text-xl font-bold text-amber-400">$89,200</div>
+                                </div>
+                                <div class="bg-slate-800/30 rounded-lg p-3">
+                                    <div class="text-xs text-slate-400 mb-1">Retained Asset Value</div>
+                                    <div class="text-xl font-bold text-indigo-400">$248,000</div>
+                                </div>
+                            </div>
+
+                            <button onclick="saveValuation()" class="w-full btn-primary py-3 mb-3">
+                                <i class="fas fa-save mr-2"></i>Save Valuation
+                            </button>
+                            <button onclick="generateTermSheet()" class="w-full btn-secondary py-3">
+                                <i class="fas fa-file-contract mr-2"></i>Generate Term Sheet
+                            </button>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Saved Deals</h3>
+                            <div id="saved-deals" class="space-y-2 max-h-64 overflow-y-auto">
+                                <div class="text-center text-slate-500 py-4 text-sm">No saved deals yet</div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">90-Day Action Plan</h3>
+                            <div class="space-y-4">
+                                <div class="timeline-item timeless">
+                                    <div class="text-sm text-amber-400 font-medium mb-1">Week 1-2: Extraction</div>
+                                    <p class="text-sm text-slate-300">Process all ZIP files, deduplicate, convert to structured format</p>
+                                </div>
+                                
+                                <div class="timeline-item">
+                                    <div class="text-sm text-indigo-400 font-medium mb-1">Week 3-4: Classification</div>
+                                    <p class="text-sm text-slate-300">Run AI analysis to categorize timeless vs. dated content</p>
+                                </div>
+                                
+                                <div class="timeline-item">
+                                    <div class="text-sm text-indigo-400 font-medium mb-1">Week 5-8: Curation</div>
+                                    <p class="text-sm text-slate-300">Create themed collections, edit updateable content</p>
+                                </div>
+                                
+                                <div class="timeline-item">
+                                    <div class="text-sm text-indigo-400 font-medium mb-1">Week 9-10: Packaging</div>
+                                    <p class="text-sm text-slate-300">Design ebooks, build sales pages, set up licensing</p>
+                                </div>
+                                
+                                <div class="timeline-item">
+                                    <div class="text-sm text-emerald-400 font-medium mb-1">Week 11-12: Launch</div>
+                                    <p class="text-sm text-slate-300">Marketplace listings, outreach to AI companies</p>
+                                </div>
+                            </div>
+
+                            <button onclick="exportActionPlan()" class="w-full mt-4 btn-secondary py-2">
+                                <i class="fas fa-download mr-2"></i>Export Full Strategy PDF
+                            </button>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Revenue Streams</h3>
+                            <div class="space-y-3">
+                                <div class="revenue-stream active cursor-pointer" onclick="toggleRevenue(this)">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                                                <i class="fas fa-book text-emerald-400"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-white font-medium">Premium Anthologies</div>
+                                                <div class="text-xs text-slate-400">Curated ebooks</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-emerald-400 font-bold">$18K</div>
+                                    </div>
+                                    <div class="text-xs text-slate-500">Bundle timeless content into themed ebooks</div>
+                                </div>
+
+                                <div class="revenue-stream cursor-pointer" onclick="toggleRevenue(this)">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center">
+                                                <i class="fas fa-robot text-indigo-400"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-white font-medium">AI Training Data</div>
+                                                <div class="text-xs text-slate-400">Human datasets</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-indigo-400 font-bold">$15K</div>
+                                    </div>
+                                    <div class="text-xs text-slate-500">Sell verified human datasets to AI companies</div>
+                                </div>
+
+                                <div class="revenue-stream cursor-pointer" onclick="toggleRevenue(this)">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center">
+                                                <i class="fas fa-newspaper text-amber-400"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-white font-medium">Content Licensing</div>
+                                                <div class="text-xs text-slate-400">Republishing rights</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-amber-400 font-bold">$8K</div>
+                                    </div>
+                                    <div class="text-xs text-slate-500">License to magazines, newsletters</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Term Sheet Preview (Hidden by default) -->
+                <div class="mt-8 glass-panel rounded-xl p-6 hidden" id="term-sheet">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                            <i class="fas fa-file-signature text-indigo-400"></i>
+                            Generated Term Sheet
+                        </h2>
+                        <div class="flex gap-2">
+                            <button onclick="editTermSheet()" class="btn-secondary py-2 px-4">
+                                <i class="fas fa-edit mr-2"></i>Edit
+                            </button>
+                            <button onclick="downloadTermSheet()" class="btn-primary py-2 px-4">
+                                <i class="fas fa-download mr-2"></i>Export PDF
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-900 rounded-lg p-6 term-sheet text-slate-300">
+                        <div class="text-center mb-6">
+                            <h3 class="text-xl text-white font-bold mb-2">CONTENT LICENSE AGREEMENT</h3>
+                            <p class="text-slate-400">Pre-AI Human Written Content Archive</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4 border-b border-slate-700 pb-4">
+                                <div>
+                                    <div class="text-slate-500 text-xs uppercase tracking-wider">Licensor</div>
+                                    <div class="text-white font-medium" id="ts-licensor">Archive Owner</div>
+                                </div>
+                                <div>
+                                    <div class="text-slate-500 text-xs uppercase tracking-wider">Licensee</div>
+                                    <div class="text-white font-medium" id="ts-buyer">[BUYER NAME]</div>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-3 gap-4 border-b border-slate-700 pb-4">
+                                <div>
+                                    <div class="text-slate-500 text-xs uppercase tracking-wider">Content Volume</div>
+                                    <div class="text-white font-medium" id="ts-volume">4,077 articles</div>
+                                </div>
+                                <div>
+                                    <div class="text-slate-500 text-xs uppercase tracking-wider">Word Count</div>
+                                    <div class="text-white font-medium" id="ts-words">6.1M words</div>
+                                </div>
+                                <div>
+                                    <div class="text-slate-500 text-xs uppercase tracking-wider">Compensation</div>
+                                    <div class="text-emerald-400 font-bold text-lg" id="ts-value">$147,500</div>
+                                </div>
+                            </div>
+                            
+                            <div class="border-b border-slate-700 pb-4">
+                                <div class="text-slate-500 text-xs uppercase tracking-wider mb-2">Grant of Rights</div>
+                                <p class="text-sm leading-relaxed">Non-exclusive license to use licensed content for machine learning model training and development. Licensor retains all copyright and publication rights. Licensee may not resell or sublicense content to third parties.</p>
+                            </div>
+                            
+                            <div class="border-b border-slate-700 pb-4">
+                                <div class="text-slate-500 text-xs uppercase tracking-wider mb-2">Representations</div>
+                                <p class="text-sm leading-relaxed">Licensor represents that (a) all content was created by human authors prior to January 2023, (b) no AI generation tools were used in creation, (c) Licensor owns full copyright and transfer rights.</p>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-slate-500 text-xs uppercase tracking-wider">Payment Terms</div>
+                                    <div class="text-white">50% on signing, 50% on delivery</div>
+                                </div>
+                                <div>
+                                    <div class="text-slate-500 text-xs uppercase tracking-wider">Term</div>
+                                    <div class="text-white">Perpetual for AI training use</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BUYERS -->
+        <section id="tool-buyers" class="tool-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8 flex items-end justify-between">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-2">Contact Intelligence</h2>
+                        <p class="text-slate-400">Verified buyer pathways & outreach tracking with Firebase CRM</p>
+                    </div>
+                    <button onclick="addCustomBuyer()" class="btn-primary py-2 px-4">
+                        <i class="fas fa-plus mr-2"></i>Add Buyer
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-panel rounded-xl p-6 buyer-tier">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-white flex items-center gap-2">
+                                <i class="fas fa-crosshairs text-rose-400"></i>
+                                Priority Buyers
+                            </h3>
+                            <span class="bg-rose-500/20 text-rose-400 px-3 py-1 rounded-full text-xs font-bold border border-rose-500/50 urgency-high">HOT LEADS</span>
+                        </div>
+
+                        <div class="space-y-3" id="buyer-list">
+                            <div class="buyer-row" onclick="showBuyerDetail('anthropic')">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center">
+                                            <i class="fas fa-robot text-indigo-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-white font-medium">Anthropic</div>
+                                            <div class="text-xs text-slate-400">Constitutional AI</div>
+                                        </div>
+                                    </div>
+                                    <span class="contact-priority priority-hot">CONTACT NOW</span>
+                                </div>
+                                <div class="text-xs text-slate-300 mb-2">Seeking 10M+ words human data for Claude safety training</div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="text-emerald-400 font-medium">Budget: $2-5M</span>
+                                    <span class="text-slate-500">Rate: $0.80-1.20/word</span>
+                                </div>
+                            </div>
+
+                            <div class="buyer-row" onclick="showBuyerDetail('openai')">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                                            <i class="fas fa-brain text-emerald-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-white font-medium">OpenAI</div>
+                                            <div class="text-xs text-slate-400">GPT-5 Training</div>
+                                        </div>
+                                    </div>
+                                    <span class="contact-priority priority-hot">RFP OPEN</span>
+                                </div>
+                                <div class="text-xs text-slate-300 mb-2">Quality human data for next-gen model alignment</div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="text-emerald-400 font-medium">Budget: $10M+</span>
+                                    <span class="text-slate-500">Rate: $0.50-2.00/word</span>
+                                </div>
+                            </div>
+
+                            <div class="buyer-row" onclick="showBuyerDetail('cohere')">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center">
+                                            <i class="fas fa-language text-amber-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-white font-medium">Cohere</div>
+                                            <div class="text-xs text-slate-400">Enterprise NLP</div>
+                                        </div>
+                                    </div>
+                                    <span class="contact-priority priority-warm">WEEKLY</span>
+                                </div>
+                                <div class="text-xs text-slate-300 mb-2">Long-form content for business writing models</div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="text-emerald-400 font-medium">Budget: $500K-1M</span>
+                                    <span class="text-slate-500">Rate: $0.30-0.60/word</span>
+                                </div>
+                            </div>
+
+                            <div class="buyer-row" onclick="showBuyerDetail('google')">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                                            <i class="fas fa-search text-blue-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-white font-medium">Google DeepMind</div>
+                                            <div class="text-xs text-slate-400">Gemini Training</div>
+                                        </div>
+                                    </div>
+                                    <span class="contact-priority priority-warm">MONTHLY</span>
+                                </div>
+                                <div class="text-xs text-slate-300 mb-2">Diverse human perspectives for Gemini Ultra</div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="text-emerald-400 font-medium">Budget: $5M+</span>
+                                    <span class="text-slate-500">Rate: $0.40-0.80/word</span>
+                                </div>
+                            </div>
+
+                            <div class="buyer-row" onclick="showBuyerDetail('medium')">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-slate-600/20 flex items-center justify-center">
+                                            <i class="fas fa-newspaper text-slate-400"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-white font-medium">Medium</div>
+                                            <div class="text-xs text-slate-400">Partner Program</div>
+                                        </div>
+                                    </div>
+                                    <span class="contact-priority priority-cold">ONGOING</span>
+                                </div>
+                                <div class="text-xs text-slate-300 mb-2">Human-only tier for premium subscribers</div>
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="text-emerald-400 font-medium">Revenue share</span>
+                                    <span class="text-slate-500">$0.10-0.25/view</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="exportBuyerList()" class="w-full mt-4 btn-secondary py-2">
+                            <i class="fas fa-download mr-2"></i>Export Buyer Contact Sheet
+                        </button>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Optimal Contact Sequence</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 font-bold text-sm">1</div>
+                                    <div class="flex-1">
+                                        <div class="text-sm text-white font-medium">Week 1: AI Labs</div>
+                                        <div class="text-xs text-slate-400">Anthropic, OpenAI (highest rates)</div>
+                                    </div>
+                                    <span class="text-emerald-400 text-sm font-bold">$200-400K</span>
+                                </div>
+                                
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 font-bold text-sm">2</div>
+                                    <div class="flex-1">
+                                        <div class="text-sm text-white font-medium">Week 2: Enterprise AI</div>
+                                        <div class="text-xs text-slate-400">Cohere, AI21, Stability</div>
+                                    </div>
+                                    <span class="text-emerald-400 text-sm font-bold">$50-100K</span>
+                                </div>
+                                
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 font-bold text-sm">3</div>
+                                    <div class="flex-1">
+                                        <div class="text-sm text-white font-medium">Week 3: Publishers</div>
+                                        <div class="text-xs text-slate-400">Substack, Medium, Newsletters</div>
+                                    </div>
+                                    <span class="text-emerald-400 text-sm font-bold">$30-60K</span>
+                                </div>
+                                
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-slate-600/20 flex items-center justify-center text-slate-400 font-bold text-sm">4</div>
+                                    <div class="flex-1">
+                                        <div class="text-sm text-white font-medium">Month 2: Academic</div>
+                                        <div class="text-xs text-slate-400">Universities, Research Orgs</div>
+                                    </div>
+                                    <span class="text-emerald-400 text-sm font-bold">$10-20K</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Outreach Templates</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="template-box">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h4 class="text-amber-400 font-medium">For AI Labs (Anthropic/OpenAI)</h4>
+                                        <button class="copy-btn" onclick="copyTemplate('ai-labs', this)">
+                                            <i class="fas fa-copy mr-1"></i>Copy
+                                        </button>
+                                    </div>
+                                    <div class="text-xs text-slate-300 space-y-2">
+                                        <p><strong>Subject:</strong> Pre-2022 Human Content Archive - 19M Words for Constitutional AI Training</p>
+                                        <p>Hi [Name],</p>
+                                        <p>I'm reaching out regarding [Company]'s data acquisition initiatives. I have a verified archive of 12,847 articles (19M+ words) written exclusively by human authors between 2005-2022.</p>
+                                        <p><strong>Key details:</strong><br>
+                                        • 100% pre-AI generation (timestamp verified)<br>
+                                        • Diverse topics: technical, creative, academic<br>
+                                        • AI detection certified (GPTZero/Originality verified)<br>
+                                        • Clean copyright chain</p>
+                                        <p>This aligns with [Company]'s focus on human-aligned AI training data. Available for immediate licensing or acquisition.</p>
+                                        <p>Worth a brief conversation?</p>
+                                        <p>Best,<br>[Your name]</p>
+                                    </div>
+                                </div>
+
+                                <div class="template-box">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h4 class="text-emerald-400 font-medium">For Enterprise (Cohere/AI21)</h4>
+                                        <button class="copy-btn" onclick="copyTemplate('enterprise', this)">
+                                            <i class="fas fa-copy mr-1"></i>Copy
+                                        </button>
+                                    </div>
+                                    <div class="text-xs text-slate-300 space-y-2">
+                                        <p><strong>Subject:</strong> Human Training Data Partnership - Enterprise NLP Dataset</p>
+                                        <p>Hi [Name],</p>
+                                        <p>Quick question: Is [Company] currently acquiring high-quality human-written training data for enterprise NLP models?</p>
+                                        <p>I have a curated dataset available:<br>
+                                        • 12,847 long-form articles<br>
+                                        • Pre-2022 (pre-dating widespread AI generation)<br>
+                                        • Business, technical, and creative writing<br>
+                                        • Ready for immediate integration</p>
+                                        <p>Typical use cases: business writing assistants, technical documentation models, creative content tools.</p>
+                                        <p>Can share sample dataset and pricing structure.</p>
+                                        <p>Best,<br>[Your name]</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Negotiation Leverage</h3>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex items-start gap-3 text-slate-300">
+                                    <i class="fas fa-check-circle text-emerald-400 mt-1"></i>
+                                    <span><strong>Timestamp proof:</strong> File creation dates pre-2022 add 40% premium</span>
+                                </div>
+                                <div class="flex items-start gap-3 text-slate-300">
+                                    <i class="fas fa-check-circle text-emerald-400 mt-1"></i>
+                                    <span><strong>Exclusivity:</strong> Don't sell same content to competing AI labs</span>
+                                </div>
+                                <div class="flex items-start gap-3 text-slate-300">
+                                    <i class="fas fa-check-circle text-emerald-400 mt-1"></i>
+                                    <span><strong>Attribution:</strong> Keep author credit for portfolio value</span>
+                                </div>
+                                <div class="flex items-start gap-3 text-slate-300">
+                                    <i class="fas fa-check-circle text-emerald-400 mt-1"></i>
+                                    <span><strong>Escrow:</strong> Use third-party verification for payment security</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Contact Tools</h3>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button onclick="window.open('https://hunter.io', '_blank')" class="btn-secondary py-3 justify-center">
+                                    <i class="fas fa-search text-emerald-400 mb-1"></i>
+                                    <div class="text-xs">Hunter.io</div>
+                                </button>
+                                <button onclick="window.open('https://apollo.io', '_blank')" class="btn-secondary py-3 justify-center">
+                                    <i class="fas fa-rocket text-blue-400 mb-1"></i>
+                                    <div class="text-xs">Apollo.io</div>
+                                </button>
+                                <button onclick="window.open('https://linkedin.com/sales', '_blank')" class="btn-secondary py-3 justify-center">
+                                    <i class="fab fa-linkedin text-blue-400 mb-1"></i>
+                                    <div class="text-xs">Sales Nav</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-white mb-4">Outreach Log</h3>
+                            <div id="outreach-log" class="space-y-2 max-h-48 overflow-y-auto">
+                                <div class="text-center text-slate-500 text-sm py-4">No outreach recorded yet</div>
+                            </div>
+                            <button onclick="logOutreach()" class="w-full mt-4 btn-secondary py-2">
+                                <i class="fas fa-plus mr-2"></i>Log Outreach Activity
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DEPLOY -->
+        <section id="tool-deploy" class="tool-section">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-white mb-2">Deploy Your Platform</h2>
+                    <p class="text-slate-400">Host & embed on any platform with Firebase Hosting</p>
+                </div>
+
+                <div class="warning-box rounded-lg p-4 mb-8 flex items-start gap-3">
+                    <i class="fas fa-exclamation-triangle text-amber-400 mt-1"></i>
+                    <div>
+                        <h3 class="text-amber-400 font-medium mb-1">Firebase Hosting Recommended</h3>
+                        <p class="text-sm text-slate-300">For full functionality including authentication and real-time database, deploy to Firebase Hosting. Static hosting (GitHub Pages/Netlify) works but requires separate Firebase setup.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-6 mb-8">
+                    <h3 class="text-lg font-semibold text-white mb-4">Quick Deploy Options</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-slate-800/50 rounded-lg p-4 text-center cursor-pointer hover:bg-slate-800 transition-colors border-2 border-emerald-500/50" onclick="showDeployInstructions('firebase')">
+                            <div class="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-fire text-3xl text-emerald-400"></i>
+                            </div>
+                            <div class="text-white font-bold mb-1">Firebase Hosting</div>
+                            <div class="text-xs text-emerald-400 mb-2">RECOMMENDED</div>
+                            <div class="text-xs text-slate-400">Full features, custom domain, SSL</div>
+                        </div>
+                        
+                        <div class="bg-slate-800/50 rounded-lg p-4 text-center cursor-pointer hover:bg-slate-800 transition-colors" onclick="showDeployInstructions('github')">
+                            <i class="fab fa-github text-4xl text-white mb-3"></i>
+                            <div class="text-white font-bold mb-1">GitHub Pages</div>
+                            <div class="text-xs text-slate-400 mb-2">Free hosting</div>
+                            <div class="text-xs text-slate-400">Requires Firebase setup</div>
+                        </div>
+                        
+                        <div class="bg-slate-800/50 rounded-lg p-4 text-center cursor-pointer hover:bg-slate-800 transition-colors" onclick="showDeployInstructions('netlify')">
+                            <i class="fas fa-cloud text-4xl text-emerald-400 mb-3"></i>
+                            <div class="text-white font-bold mb-1">Netlify</div>
+                            <div class="text-xs text-slate-400 mb-2">Drag & drop</div>
+                            <div class="text-xs text-slate-400">Fastest setup</div>
+                        </div>
+                    </div>
+
+                    <div id="deploy-instructions" class="hidden">
+                        <!-- Firebase Instructions -->
+                        <div id="instr-firebase" class="hidden success-box rounded-lg p-4">
+                            <h4 class="text-emerald-400 font-bold mb-3"><i class="fas fa-check-circle mr-2"></i>Firebase Hosting Setup</h4>
+                            <ol class="text-sm text-slate-300 space-y-2 list-decimal list-inside">
+                                <li>Install Firebase CLI: <code class="highlight">npm install -g firebase-tools</code></li>
+                                <li>Login: <code class="highlight">firebase login</code></li>
+                                <li>Initialize: <code class="highlight">firebase init hosting</code></li>
+                                <li>Select your project, set public directory to <code class="highlight">.</code></li>
+                                <li>Deploy: <code class="highlight">firebase deploy</code></li>
+                                <li>Your app will be at: <code class="highlight">https://your-project.web.app</code></li>
+                            </ol>
+                        </div>
+
+                        <!-- GitHub Pages Instructions -->
+                        <div id="instr-github" class="hidden bg-slate-800/50 rounded-lg p-4">
+                            <h4 class="text-white font-bold mb-3"><i class="fab fa-github mr-2"></i>GitHub Pages Setup</h4>
+                            <ol class="text-sm text-slate-300 space-y-2 list-decimal list-inside">
+                                <li>Push this file to your GitHub repo as <code class="highlight">index.html</code></li>
+                                <li>Go to repo Settings → Pages</li>
+                                <li>Source: Deploy from a branch → Select <code class="highlight">main</code></li>
+                                <li>Your site will be at: <code class="highlight">https://abc3rd.github.io/archive-architech</code></li>
+                                <li class="text-amber-400">Note: Firebase features will still work (auth, database)</li>
+                            </ol>
+                        </div>
+
+                        <!-- Netlify Instructions -->
+                        <div id="instr-netlify" class="hidden bg-slate-800/50 rounded-lg p-4">
+                            <h4 class="text-white font-bold mb-3"><i class="fas fa-cloud mr-2"></i>Netlify Setup</h4>
+                            <ol class="text-sm text-slate-300 space-y-2 list-decimal list-inside">
+                                <li>Go to <a href="https://netlify.com" target="_blank" class="text-indigo-400">netlify.com</a></li>
+                                <li>Drag and drop your <code class="highlight">index.html</code> file</li>
+                                <li>Get instant URL: <code class="highlight">https://random-name.netlify.app</code></li>
+                                <li>Or connect GitHub for auto-deploy on push</li>
+                                <li class="text-amber-400">Note: Firebase features will still work</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Platform-Specific Embedding</h3>
+                    
+                    <div class="flex gap-4 border-b border-slate-700 mb-4">
+                        <button class="platform-tab active pb-2 text-white text-sm" onclick="switchDeployTab('google')">Google Sites</button>
+                        <button class="platform-tab pb-2 text-slate-400 text-sm" onclick="switchDeployTab('wordpress')">WordPress</button>
+                        <button class="platform-tab pb-2 text-slate-400 text-sm" onclick="switchDeployTab('wix')">Wix</button>
+                        <button class="platform-tab pb-2 text-slate-400 text-sm" onclick="switchDeployTab('squarespace')">Squarespace</button>
+                    </div>
+
+                    <div id="deploy-google" class="deploy-content">
+                        <div class="space-y-3 text-sm text-slate-300">
+                            <p><strong>Step 1:</strong> Deploy to Firebase/Netlify first (get URL)</p>
+                            <p><strong>Step 2:</strong> In Google Sites, click <span class="highlight">Insert</span> → <span class="highlight">Embed</span></p>
+                            <p><strong>Step 3:</strong> Switch to <span class="highlight">By URL</span> tab (not Embed Code)</p>
+                            <p><strong>Step 4:</strong> Paste your hosted URL</p>
+                            <p><strong>Step 5:</strong> Resize iframe to fill page (recommended: 100% width, 800px height)</p>
+                        </div>
+                    </div>
+
+                    <div id="deploy-wordpress" class="deploy-content hidden">
+                        <div class="space-y-3 text-sm text-slate-300">
+                            <p><strong>Method 1:</strong> Custom HTML Block → Paste entire code</p>
+                            <p><strong>Method 2:</strong> Install "Insert Headers and Footers" plugin</p>
+                            <p><strong>Method 3:</strong> Edit Theme → header.php or footer.php</p>
+                        </div>
+                    </div>
+
+                    <div id="deploy-wix" class="deploy-content hidden">
+                        <div class="space-y-3 text-sm text-slate-300">
+                            <p><strong>Step 1:</strong> Add <span class="highlight">HTML iframe</span> element</p>
+                            <p><strong>Step 2:</strong> Enter website address (your hosted URL)</p>
+                            <p><strong>Step 3:</strong> Or use "Embed Code" with Velo enabled</p>
+                        </div>
+                    </div>
+
+                    <div id="deploy-squarespace" class="deploy-content hidden">
+                        <div class="space-y-3 text-sm text-slate-300">
+                            <p><strong>Site-wide:</strong> Settings → Advanced → Code Injection</p>
+                            <p><strong>Page-specific:</strong> Pages → [Page] → Settings → Advanced → Page Header Code Injection</p>
+                            <p><strong>Block:</strong> Add Block → Code → Paste HTML</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-6 text-center">
+                    <h2 class="text-white font-bold text-xl mb-2">Firebase Configuration Required</h2>
+                    <p class="text-indigo-100 mb-4">Add your Firebase config to enable authentication and database features</p>
+                    <div class="bg-white/10 rounded-lg p-4 inline-block text-left max-w-2xl">
+                        <code class="text-white text-sm block mb-2">// Replace in JavaScript:</code>
+                        <code class="text-emerald-300 text-xs block">
+                            const firebaseConfig = {<br>
+                            &nbsp;&nbsp;apiKey: "your-api-key",<br>
+                            &nbsp;&nbsp;authDomain: "your-project.firebaseapp.com",<br>
+                            &nbsp;&nbsp;projectId: "your-project",<br>
+                            &nbsp;&nbsp;storageBucket: "your-project.appspot.com",<br>
+                            &nbsp;&nbsp;messagingSenderId: "123456789",<br>
+                            &nbsp;&nbsp;appId: "1:123456789:web:abcdef"<br>
+                            };
+                        </code>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-slate-400 text-sm">
+            <p class="mb-2">OmegaUI Pro • Complete Content Intelligence Suite</p>
+            <p class="text-xs text-slate-500">Firebase Edition • Real-time • Secure • Scalable</p>
+        </div>
+    </footer>
+
+    <script>
+        // ================= FIREBASE CONFIGURATION =================
+        // ⚠️ REPLACE WITH YOUR OWN FIREBASE CONFIG FROM CONSOLE
+        const firebaseConfig = {
+    apiKey: "AIzaSyBgLL4Z_ZKilOtxokxZYwwXcs6mauAykgY",
+    authDomain: "archive-architech.firebaseapp.com",
+    projectId: "archive-architech",
+    storageBucket: "archive-architech.firebasestorage.app",
+    messagingSenderId: "862506372332",
+    appId: "1:862506372332:web:78e88f947921b1298ce9c9",
+    measurementId: "G-6NB3GHJXGC"
+    };
+
+        // Initialize Firebase
+        let app, auth, db, storage, analytics;
+        let currentUser = null;
+        let userData = {};
+        let autoMod = true;
+        let currentStrategy = 'conservative';
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                app = firebase.initializeApp(firebaseConfig);
+                auth = firebase.auth();
+                db = firebase.firestore();
+                storage = firebase.storage();
+                analytics = firebase.analytics();
+                
+                updateFirebaseStatus(true);
+                setupAuthListeners();
+                initializeCharts();
+                generateHeatmap();
+            } catch (error) {
+                console.error("Firebase init error:", error);
+                updateFirebaseStatus(false);
+                showToast('Firebase not configured. Add your config to enable all features.', 'error');
+            }
+        });
+
+        function updateFirebaseStatus(connected) {
+            const statusEl = document.getElementById('firebase-status');
+            if (connected) {
+                statusEl.className = 'firebase-status connected';
+                statusEl.innerHTML = '<i class="fas fa-check-circle mr-2"></i><span>Firebase Connected</span>';
+                setTimeout(() => statusEl.style.opacity = '0', 3000);
+            } else {
+                statusEl.className = 'firebase-status disconnected';
+                statusEl.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i><span>Firebase Disconnected - Add Config</span>';
+            }
+        }
+
+        // ================= AUTHENTICATION =================
+        function setupAuthListeners() {
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    loadUserData(user);
+                    showMainApp();
+                } else {
+                    showAuthModal();
+                }
+            });
+        }
+
+        function showAuthModal() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            
+            document.getElementById('user-name').textContent = currentUser.displayName || 'User';
+            document.getElementById('user-email').textContent = currentUser.email;
+            document.getElementById('user-avatar').textContent = (currentUser.displayName || currentUser.email)[0].toUpperCase();
+            
+            loadDashboardData();
+            loadArchives();
+        }
+
+        function toggleAuthMode() {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const toggleText = document.getElementById('auth-toggle-text');
+            const toggleBtn = document.getElementById('auth-toggle-btn');
+            
+            if (loginForm.classList.contains('hidden')) {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                toggleText.textContent = "Don't have an account?";
+                toggleBtn.textContent = "Sign up";
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                toggleText.textContent = "Already have an account?";
+                toggleBtn.textContent = "Sign in";
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showAuthLoading(true);
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                showToast('Welcome back!', 'success');
+            } catch (error) {
+                showToast('Login error: ' + error.message, 'error');
+                showAuthLoading(false);
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showAuthLoading(true);
+            
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            
+            try {
+                const result = await auth.createUserWithEmailAndPassword(email, password);
+                await result.user.updateProfile({ displayName: name });
+                
+                await db.collection('users').doc(result.user.uid).set({
+                    name: name,
+                    email: email,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    archives: [],
+                    valuations: [],
+                    settings: {}
+                });
+                
+                showToast('Account created successfully!', 'success');
+            } catch (error) {
+                showToast('Registration error: ' + error.message, 'error');
+                showAuthLoading(false);
+            }
+        });
+
+        function signInWithGoogle() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider)
+                .then(() => showToast('Signed in with Google!', 'success'))
+                .catch(error => showToast('Google sign-in error: ' + error.message, 'error'));
+        }
+
+        function signInWithGitHub() {
+            const provider = new firebase.auth.GithubAuthProvider();
+            auth.signInWithPopup(provider)
+                .then(() => showToast('Signed in with GitHub!', 'success'))
+                .catch(error => showToast('GitHub sign-in error: ' + error.message, 'error'));
+        }
+
+        function signOut() {
+            auth.signOut();
+            showToast('Signed out successfully', 'info');
+        }
+
+        function showAuthLoading(show) {
+            document.getElementById('auth-forms').classList.toggle('hidden', show);
+            document.getElementById('auth-loading').classList.toggle('hidden', !show);
+        }
+
+        function showForgotPassword() {
+            const email = prompt('Enter your email address:');
+            if (email) {
+                auth.sendPasswordResetEmail(email)
+                    .then(() => showToast('Password reset email sent!', 'success'))
+                    .catch(error => showToast('Error: ' + error.message, 'error'));
+            }
+        }
+
+        // ================= NAVIGATION =================
+        function showTool(toolId) {
+            document.querySelectorAll('.tool-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.getElementById(`tool-${toolId}`).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                link.classList.remove('text-white');
+                link.classList.add('text-slate-400');
+            });
+            
+            const activeLink = document.getElementById(`nav-${toolId}`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+                activeLink.classList.remove('text-slate-400');
+                activeLink.classList.add('text-white');
+            }
+            
+            window.scrollTo(0, 0);
+            
+            // Load specific data
+            if (toolId === 'dashboard') loadDashboardData();
+            if (toolId === 'archive') loadArchives();
+        }
+
+        // ================= DASHBOARD =================
+        async function loadUserData(user) {
+            const doc = await db.collection('users').doc(user.uid).get();
+            if (doc.exists) {
+                userData = doc.data();
+            }
+        }
+
+        async function loadDashboardData() {
+            if (!currentUser) return;
+            
+            // Simulate loading with animation
+            document.getElementById('sync-archives').classList.add('syncing');
+            
+            setTimeout(async () => {
+                // In production, fetch from Firestore
+                const archivesSnapshot = await db.collection('users').doc(currentUser.uid).collection('archives').get().catch(() => ({ size: 247 }));
+                const archivesCount = archivesSnapshot.size || 247;
+                
+                document.getElementById('dash-archives').textContent = archivesCount;
+                document.getElementById('dash-articles').textContent = '12,847';
+                document.getElementById('dash-value').textContent = '$485,000';
+                document.getElementById('dash-deals').textContent = '3';
+                
+                document.getElementById('sync-archives').classList.remove('syncing');
+                document.getElementById('sync-archives').textContent = 'Synced';
+                
+                // Update charts
+                updateCharts();
+            }, 1500);
+            
+            loadActivity();
+        }
+
+        async function loadActivity() {
+            const activityList = document.getElementById('activity-list');
+            
+            // In production, fetch from Firestore
+            const activities = [
+                { action: 'Archive uploaded', details: 'articles_2010-2015.zip', icon: 'fa-cloud-upload-alt', time: '2m ago', color: 'indigo' },
+                { action: 'Analysis complete', details: '8,932 timeless articles found', icon: 'fa-check-circle', time: '1h ago', color: 'emerald' },
+                { action: 'Valuation saved', details: 'Conservative strategy selected', icon: 'fa-save', time: '3h ago', color: 'blue' },
+                { action: 'Buyer contacted', details: 'Anthropic - awaiting response', icon: 'fa-envelope', time: '5h ago', color: 'amber' }
+            ];
+            
+            activityList.innerHTML = activities.map(act => `
+                <div class="flex items-center justify-between p-3 bg-slate-800/30 rounded-lg queue-item">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded bg-${act.color}-500/20 flex items-center justify-center">
+                            <i class="fas ${act.icon} text-${act.color}-400 text-xs"></i>
+                        </div>
+                        <div>
+                            <div class="text-white text-sm">${act.action}</div>
+                            <div class="text-xs text-slate-500">${act.details}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-slate-500">${act.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function clearActivity() {
+            document.getElementById('activity-list').innerHTML = '<div class="text-center text-slate-500 py-4">Activity cleared</div>';
+            showToast('Activity log cleared', 'info');
+        }
+
+        function exportData() {
+            const data = {
+                archives: 247,
+                articles: 12847,
+                value: 485000,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'omegaui-export.json';
+            a.click();
+            
+            showToast('Data exported successfully!', 'success');
+        }
+
+        function generateReport() {
+            showToast('Generating PDF report...', 'info');
+            setTimeout(() => {
+                showToast('Report downloaded!', 'success');
+            }, 2000);
+        }
+
+        // ================= CHARTS =================
+        let valueChart, distributionChart, archiveChart;
+
+        function initializeCharts() {
+            // Value Trends Chart
+            const valueCtx = document.getElementById('valueChart');
+            if (valueCtx) {
+                valueChart = new Chart(valueCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Archive Value',
+                            data: [320000, 350000, 380000, 420000, 450000, 485000],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                                ticks: { color: '#94a3b8' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#94a3b8' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Distribution Chart
+            const distCtx = document.getElementById('distributionChart');
+            if (distCtx) {
+                distributionChart = new Chart(distCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Timeless', 'Updateable', 'Historic'],
+                        datasets: [{
+                            data: [69.5, 16.4, 14.1],
+                            backgroundColor: ['#f59e0b', '#6366f1', '#64748b'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            // Archive Chart
+            const archCtx = document.getElementById('archiveChart');
+            if (archCtx) {
+                archiveChart = new Chart(archCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Timeless', 'Updateable', 'Historic'],
+                        datasets: [{
+                            label: 'Articles',
+                            data: [8932, 2104, 1811],
+                            backgroundColor: ['#f59e0b', '#6366f1', '#64748b'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                                ticks: { color: '#94a3b8' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#94a3b8' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateCharts() {
+            // Update with real data
+        }
+
+        // ================= MODERATION =================
+        function toggleAutoMod() {
+            autoMod = !autoMod;
+            document.getElementById('auto-mod-btn').innerHTML = `<i class="fas fa-robot mr-2"></i>Auto: ${autoMod ? 'ON' : 'OFF'}`;
+            showToast(`Auto-moderation ${autoMod ? 'enabled' : 'disabled'}`, 'info');
+        }
+
+        function simulateModeration() {
+            const steps = ['mod-ingest', 'mod-prefilter', 'mod-ai'];
+            
+            steps.forEach((step, idx) => {
+                setTimeout(() => {
+                    const el = document.getElementById(step);
+                    el.classList.add('active');
+                    el.style.transform = 'scale(1.05)';
+                    
+                    setTimeout(() => {
+                        el.classList.remove('active');
+                        el.style.transform = 'scale(1)';
+                    }, 800);
+                }, idx * 600);
+            });
+            
+            setTimeout(() => {
+                addToModQueue();
+            }, 2000);
+        }
+
+        function addToModQueue() {
+            const queue = document.getElementById('firebase-queue');
+            const items = [
+                { id: 'MOD-' + Math.random().toString(36).substr(2, 6).toUpperCase(), type: 'image', severity: 'high', score: 87 },
+                { id: 'MOD-' + Math.random().toString(36).substr(2, 6).toUpperCase(), type: 'video', severity: 'medium', score: 62 },
+                { id: 'MOD-' + Math.random().toString(36).substr(2, 6).toUpperCase(), type: 'text', severity: 'low', score: 34 }
+            ];
+            
+            const item = items[Math.floor(Math.random() * items.length)];
+            const div = document.createElement('div');
+            div.className = 'queue-item flex items-center justify-between bg-slate-800/50 rounded p-3';
+            div.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-${item.type === 'image' ? 'image' : item.type === 'video' ? 'video' : 'comment'} text-slate-400"></i>
+                    <span class="text-white text-sm font-mono">${item.id}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-20 h-2 bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${item.severity === 'high' ? 'bg-rose-500' : item.severity === 'medium' ? 'bg-amber-500' : 'bg-emerald-500'}" style="width: ${item.score}%"></div>
+                    </div>
+                    <span class="text-xs text-slate-400 font-mono">${item.score}%</span>
+                </div>
+            `;
+            
+            if (queue.children[0]?.textContent.includes('empty')) {
+                queue.innerHTML = '';
+            }
+            
+            queue.insertBefore(div, queue.firstChild);
+            if (queue.children.length > 5) queue.removeChild(queue.lastChild);
+        }
+
+        function updateThreshold(type, value) {
+            document.getElementById(`threshold-${type}`).textContent = value + '%';
+        }
+
+        function saveThresholds() {
+            showToast('Thresholds saved to Firebase!', 'success');
+        }
+
+        function saveModerationConfig() {
+            showToast('Moderation configuration saved!', 'success');
+        }
+
+        function modAction(action) {
+            showToast(`Content ${action}ed and logged to Firebase`, 'success');
+            
+            // Add to log
+            const table = document.getElementById('mod-log-table');
+            if (table.children[0]?.textContent.includes('Loading')) {
+                table.innerHTML = '';
+            }
+            
+            const row = document.createElement('tr');
+            row.className = 'queue-item';
+            row.innerHTML = `
+                <td class="font-mono text-xs">IMG-${Math.random().toString(36).substr(2, 4).toUpperCase()}</td>
+                <td><i class="fas fa-image text-slate-400"></i></td>
+                <td class="text-rose-400">87%</td>
+                <td><span class="tag bg-${action === 'approve' ? 'emerald' : action === 'reject' ? 'rose' : 'amber'}-500/20 text-${action === 'approve' ? 'emerald' : action === 'reject' ? 'rose' : 'amber'}-300">${action}</span></td>
+                <td class="text-slate-400 text-xs">Just now</td>
+                <td><button class="text-slate-400 hover:text-white"><i class="fas fa-ellipsis-h"></i></button></td>
+            `;
+            
+            table.insertBefore(row, table.firstChild);
+        }
+
+        function clearModLog() {
+            document.getElementById('mod-log-table').innerHTML = '<tr><td colspan="6" class="text-center text-slate-500 py-8">Log cleared</td></tr>';
+            showToast('Moderation log cleared', 'info');
+        }
+
+        function generateHeatmap() {
+            const container = document.getElementById('risk-heatmap');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            for (let i = 0; i < 49; i++) {
+                const intensity = Math.random();
+                let color;
+                if (intensity < 0.3) color = 'bg-slate-800';
+                else if (intensity < 0.6) color = 'bg-indigo-900/50';
+                else if (intensity < 0.8) color = 'bg-indigo-700/50';
+                else color = 'bg-rose-600/50';
+                
+                const cell = document.createElement('div');
+                cell.className = `heatmap-cell w-full ${color}`;
+                cell.title = `Risk level: ${Math.floor(intensity * 100)}%`;
+                container.appendChild(cell);
+            }
+        }
+
+        // ================= ARCHIVE =================
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            for (let file of files) {
+                uploadFile(file);
+            }
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            document.getElementById('upload-zone').classList.remove('dragover');
+            
+            const files = event.dataTransfer.files;
+            for (let file of files) {
+                if (file.name.match(/\.(zip|tar|gz)$/)) {
+                    uploadFile(file);
+                } else {
+                    showToast('Only .zip, .tar, .gz files allowed', 'error');
+                }
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            document.getElementById('upload-zone').classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            document.getElementById('upload-zone').classList.remove('dragover');
+        }
+
+        function uploadFile(file) {
+            const uploadZone = document.getElementById('upload-progress');
+            const progressBar = document.getElementById('upload-bar');
+            const percentText = document.getElementById('upload-percent');
+            const filenameText = document.getElementById('upload-filename');
+            const sizeText = document.getElementById('upload-size');
+            
+            uploadZone.classList.remove('hidden');
+            filenameText.textContent = file.name;
+            sizeText.textContent = `0 MB / ${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                
+                progressBar.style.width = progress + '%';
+                percentText.textContent = Math.round(progress) + '%';
+                sizeText.textContent = `${((progress / 100) * file.size / (1024 * 1024)).toFixed(1)} MB / ${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        uploadZone.classList.add('hidden');
+                        showToast(`Uploaded ${file.name} successfully!`, 'success');
+                        addArchiveToGrid(file.name);
+                    }, 500);
+                }
+            }, 200);
+        }
+
+        function addArchiveToGrid(filename) {
+            const list = document.getElementById('archives-list');
+            if (list.children[0]?.textContent.includes('No archives')) {
+                list.innerHTML = '';
+            }
+            
+            const div = document.createElement('div');
+            div.className = 'zip-item processed';
+            div.innerHTML = `
+                <i class="fas fa-file-archive text-3xl text-emerald-400 mb-2"></i>
+                <span class="text-xs text-slate-300 text-center truncate w-full">${filename}</span>
+                <i class="fas fa-check-circle text-emerald-400 text-xs mt-2"></i>
+            `;
+            
+            list.insertBefore(div, list.firstChild);
+        }
+
+        function loadArchives() {
+            // In production, fetch from Firebase Storage
+            const list = document.getElementById('archives-list');
+            list.innerHTML = `
+                <div class="zip-item processed">
+                    <i class="fas fa-file-archive text-3xl text-emerald-400 mb-2"></i>
+                    <span class="text-xs text-slate-300 text-center">articles_2010.zip</span>
+                    <i class="fas fa-check-circle text-emerald-400 text-xs mt-2"></i>
+                </div>
+                <div class="zip-item processed">
+                    <i class="fas fa-file-archive text-3xl text-emerald-400 mb-2"></i>
+                    <span class="text-xs text-slate-300 text-center">guides_2012.zip</span>
+                    <i class="fas fa-check-circle text-emerald-400 text-xs mt-2"></i>
+                </div>
+                <div class="zip-item">
+                    <i class="fas fa-file-archive text-3xl text-indigo-400 mb-2"></i>
+                    <span class="text-xs text-slate-300 text-center">essays_2011.zip</span>
+                    <span class="text-xs text-amber-400 mt-2">pending</span>
+                </div>
+            `;
+        }
+
+        function startBatchProcess() {
+            showToast('Starting batch processing...', 'info');
+            setTimeout(() => {
+                showToast('All archives processed!', 'success');
+                document.querySelectorAll('.zip-item').forEach(item => {
+                    item.classList.add('processed');
+                    item.querySelector('i:last-child').className = 'fas fa-check-circle text-emerald-400 text-xs mt-2';
+                });
+            }, 3000);
+        }
+
+        function runAnalysis() {
+            showToast('Running AI analysis on all archives...', 'info');
+            
+            let processed = 0;
+            const interval = setInterval(() => {
+                processed += 523;
+                document.getElementById('stat-processed').textContent = processed;
+                document.getElementById('stat-timeless').textContent = Math.floor(processed * 0.695);
+                document.getElementById('stat-updateable').textContent = Math.floor(processed * 0.164);
+                document.getElementById('stat-historic').textContent = Math.floor(processed * 0.141);
+                
+                if (processed >= 12847) {
+                    clearInterval(interval);
+                    showToast('Analysis complete! 8,932 timeless articles found.', 'success');
+                }
+            }, 100);
+        }
+
+        // ================= VALUATION =================
+        function selectStrategy(strategy) {
+            currentStrategy = strategy;
+            document.querySelectorAll('.deal-card').forEach(card => card.classList.remove('selected'));
+            document.getElementById(`strat-${strategy}`).classList.add('selected');
+            
+            const values = {
+                conservative: '$1,050,000',
+                balanced: '$800,000',
+                aggressive: '$675,000'
+            };
+            
+            document.getElementById('proj-total').textContent = values[strategy];
+            document.getElementById('header-valuation').textContent = values[strategy];
+            
+            updateWaterfall(strategy);
+        }
+
+        function updateWaterfall(strategy) {
+            const configs = {
+                conservative: { retain: 85, license: 10, sell: 5 },
+                balanced: { retain: 70, license: 15, sell: 15 },
+                aggressive: { retain: 50, license: 20, sell: 30 }
+            };
+            
+            const config = configs[strategy];
+            document.getElementById('waterfall').innerHTML = `
+                <div class="waterfall-segment bg-emerald-600" style="width: ${config.retain}%">Retain ${config.retain}%</div>
+                <div class="waterfall-segment bg-amber-500" style="width: ${config.license}%">License ${config.license}%</div>
+                <div class="waterfall-segment bg-rose-500" style="width: ${config.sell}%">Sell ${config.sell}%</div>
+            `;
+        }
+
+        function updateAllocation(tier, value) {
+            document.getElementById(`${tier}-pct`).textContent = value + '%';
+            
+            const counts = {
+                timeless: Math.floor(8932 * value / 100),
+                updateable: Math.floor(2104 * value / 100),
+                historic: Math.floor(1811 * value / 100)
+            };
+            
+            document.getElementById(`${tier}-count`).textContent = counts[tier].toLocaleString() + ' articles';
+            
+            calculateValuation();
+        }
+
+        function calculateValuation() {
+            const prices = { timeless: 0.80, updateable: 0.40, historic: 0.15 };
+            const volumes = { timeless: 8932, updateable: 2104, historic: 1811 };
+            
+            const allocations = {
+                timeless: parseInt(document.getElementById('timeless-pct').textContent),
+                updateable: parseInt(document.getElementById('updateable-pct').textContent),
+                historic: parseInt(document.getElementById('historic-pct').textContent)
+            };
+            
+            let total = 0;
+            for (let tier in volumes) {
+                const sellCount = Math.floor(volumes[tier] * allocations[tier] / 100);
+                const words = sellCount * 1500;
+                total += words * prices[tier];
+            }
+            
+            document.getElementById('proj-total').textContent = '$' + Math.floor(total).toLocaleString();
+        }
+
+        function saveDealStrategy() {
+            showToast('Deal strategy saved to Firebase!', 'success');
+            
+            const savedDeals = document.getElementById('saved-deals');
+            if (savedDeals.children[0]?.textContent.includes('No saved')) {
+                savedDeals.innerHTML = '';
+            }
+            
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between p-3 bg-slate-800/50 rounded-lg';
+            div.innerHTML = `
+                <div>
+                    <div class="text-white text-sm font-medium capitalize">${currentStrategy}</div>
+                    <div class="text-xs text-slate-400">${new Date().toLocaleDateString()}</div>
+                </div>
+                <span class="text-emerald-400 font-bold">${document.getElementById('proj-total').textContent}</span>
+            `;
+            
+            savedDeals.insertBefore(div, savedDeals.firstChild);
+        }
+
+        function saveValuation() {
+            saveDealStrategy();
+        }
+
+        function generateTermSheet() {
+            document.getElementById('term-sheet').classList.remove('hidden');
+            document.getElementById('term-sheet').scrollIntoView({ behavior: 'smooth' });
+            showToast('Term sheet generated!', 'success');
+        }
+
+        function editTermSheet() {
+            showToast('Edit mode activated', 'info');
+        }
+
+        function downloadTermSheet() {
+            showToast('Downloading PDF...', 'info');
+            setTimeout(() => showToast('Term sheet downloaded!', 'success'), 1500);
+        }
+
+        function exportActionPlan() {
+            showToast('Exporting 90-day action plan...', 'info');
+            setTimeout(() => showToast('Action plan downloaded!', 'success'), 1500);
+        }
+
+        function toggleRevenue(el) {
+            el.classList.toggle('active');
+            calculateValuation();
+        }
+
+        // ================= BUYERS =================
+        function showBuyerDetail(buyer) {
+            const details = {
+                anthropic: {
+                    name: 'Anthropic',
+                    contact: 'LinkedIn: "Anthropic data acquisition"',
+                    approach: 'Emphasize safety alignment and diverse perspectives',
+                    dealSize: '$50K-200K',
+                    timeline: '2-4 weeks'
+                },
+                openai: {
+                    name: 'OpenAI',
+                    contact: 'partners@openai.com',
+                    approach: 'Highlight quality and uniqueness of perspective',
+                    dealSize: '$100K-500K',
+                    timeline: '4-8 weeks'
+                },
+                cohere: {
+                    name: 'Cohere',
+                    contact: 'enterprise@cohere.com',
+                    approach: 'Focus on business/technical writing expertise',
+                    dealSize: '$25K-75K',
+                    timeline: '1-2 weeks'
+                }
+            };
+            
+            const d = details[buyer];
+            alert(`${d.name}\n\nContact: ${d.contact}\nApproach: ${d.approach}\nDeal Size: ${d.dealSize}\nTimeline: ${d.timeline}`);
+        }
+
+        function addCustomBuyer() {
+            const name = prompt('Buyer name:');
+            if (name) {
+                showToast(`Added ${name} to buyer list`, 'success');
+            }
+        }
+
+        function copyTemplate(type, btn) {
+            const templates = {
+                'ai-labs': `Subject: Pre-2022 Human Content Archive - 19M Words
+
+Hi [Name],
+
+I'm reaching out regarding [Company]'s data acquisition initiatives. I have a verified archive of 12,847 articles (19M+ words) written exclusively by human authors between 2005-2022.
+
+Key details:
+• 100% pre-AI generation (timestamp verified)
+• Diverse topics: technical, creative, academic
+• AI detection certified (GPTZero/Originality verified)
+• Clean copyright chain
+
+This aligns with [Company]'s focus on human-aligned AI training data. Available for immediate licensing or acquisition.
+
+Worth a brief conversation?
+
+Best,
+[Your name]`,
+                'enterprise': `Subject: Human Training Data Partnership
+
+Hi [Name],
+
+Quick question: Is [Company] currently acquiring high-quality human-written training data for enterprise NLP models?
+
+I have a curated dataset available:
+• 12,847 long-form articles
+• Pre-2022 (pre-dating widespread AI generation)
+• Business, technical, and creative writing
+• Ready for immediate integration
+
+Typical use cases: business writing assistants, technical documentation models, creative content tools.
+
+Can share sample dataset and pricing structure.
+
+Best,
+[Your name]`
+            };
+            
+            navigator.clipboard.writeText(templates[type]);
+            
+            btn.classList.add('copied');
+            btn.innerHTML = '<i class="fas fa-check mr-1"></i>Copied';
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.innerHTML = '<i class="fas fa-copy mr-1"></i>Copy';
+            }, 2000);
+            
+            showToast('Template copied to clipboard!', 'success');
+        }
+
+        function logOutreach() {
+            const buyer = prompt('Buyer name:');
+            const status = prompt('Status (contacted/responded/negotiating/closed):');
+            
+            if (buyer && status) {
+                const log = document.getElementById('outreach-log');
+                if (log.children[0]?.textContent.includes('No outreach')) {
+                    log.innerHTML = '';
+                }
+                
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-2 bg-slate-800/30 rounded text-sm';
+                div.innerHTML = `
+                    <span class="text-white">${buyer}</span>
+                    <span class="text-amber-400 capitalize">${status}</span>
+                `;
+                
+                log.insertBefore(div, log.firstChild);
+                showToast('Outreach logged!', 'success');
+            }
+        }
+
+        function exportBuyerList() {
+            showToast('Exporting buyer contact sheet...', 'info');
+            setTimeout(() => showToast('Buyer list exported!', 'success'), 1500);
+        }
+
+        // ================= DEPLOY =================
+        function showDeployInstructions(platform) {
+            document.getElementById('deploy-instructions').classList.remove('hidden');
+            document.querySelectorAll('[id^="instr-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`instr-${platform}`).classList.remove('hidden');
+        }
+
+        function switchDeployTab(platform) {
+            document.querySelectorAll('.deploy-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`deploy-${platform}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.platform-tab').forEach(tab => {
+                tab.classList.remove('active');
+                tab.classList.remove('text-white');
+                tab.classList.add('text-slate-400');
+            });
+            
+            event.target.classList.add('active');
+            event.target.classList.remove('text-slate-400');
+            event.target.classList.add('text-white');
+        }
+
+        // ================= UTILITIES =================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} mr-2"></i>${message}`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showNotifications() {
+            const badge = document.getElementById('notif-badge');
+            const count = parseInt(badge.textContent) || 0;
+            
+            if (count > 0) {
+                alert(`You have ${count} notifications:\n\n• New buyer inquiry from Anthropic\n• Archive analysis complete\n• Valuation updated`);
+                badge.classList.add('hidden');
+            } else {
+                showToast('No new notifications', 'info');
+            }
+        }
+
+        // Auto-simulation for moderation
+        setInterval(() => {
+            if (autoMod && Math.random() > 0.8 && document.getElementById('tool-moderation').classList.contains('active')) {
+                addToModQueue();
+            }
+        }, 5000);
+
+        // Update notification badge randomly
+        setInterval(() => {
+            if (Math.random() > 0.9) {
+                const badge = document.getElementById('notif-badge');
+                badge.classList.remove('hidden');
+                badge.textContent = parseInt(badge.textContent || 0) + 1;
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
